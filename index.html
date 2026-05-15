@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ───────────────────────────────────────────
+       HEADER
+  ─────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <span class="logo">◈ Job Tracker</span>
+        <span class="header-sub" id="role-count">0 roles tracked</span>
+      </div>
+      <button class="btn-primary" onclick="openModal()">+ Add Role</button>
+    </div>
+  </header>
+
+  <!-- ───────────────────────────────────────────
+       STATS BAR
+  ─────────────────────────────────────────── -->
+  <section class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-number" id="s-total">0</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="s-applied">0</div>
+      <div class="stat-label">Applied</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="s-interview">0</div>
+      <div class="stat-label">Interviews</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="s-avg">—</div>
+      <div class="stat-label">Avg fit score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" id="s-li">0</div>
+      <div class="stat-label">LinkedIn done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number overdue" id="s-due">0</div>
+      <div class="stat-label">Follow-ups due</div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────────────────────────
+       FILTERS
+  ─────────────────────────────────────────── -->
+  <section class="filters-bar">
+    <input type="text" id="f-search" placeholder="🔍  Search role or company…" oninput="renderTable()" />
+    <select id="f-status" onchange="renderTable()">
+      <option value="">All statuses</option>
+      <option>Shortlisted</option>
+      <option>Applied</option>
+      <option>Interview</option>
+      <option>Offer</option>
+      <option>Rejected</option>
+      <option>On hold</option>
+      <option>Not applied</option>
+    </select>
+    <select id="f-cv" onchange="renderTable()">
+      <option value="">All CV versions</option>
+      <option>BA CV</option>
+      <option>PO CV</option>
+    </select>
+    <select id="f-fr" onchange="renderTable()">
+      <option value="">French risk: all</option>
+      <option value="yes">French risk: yes</option>
+      <option value="no">French risk: no</option>
+    </select>
+    <button class="btn-ghost" onclick="clearFilters()">Clear filters</button>
+  </section>
+
+  <!-- ───────────────────────────────────────────
+       TABLE
+  ─────────────────────────────────────────── -->
+  <main class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th class="th-pin"></th>
+          <th onclick="sortBy('role')">Role <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('company')">Company <span class="sort-icon">↕</span></th>
+          <th onclick="sortBy('fit')">Fit <span class="sort-icon">↕</span></th>
+          <th>Status</th>
+          <th>CV used</th>
+          <th>LinkedIn</th>
+          <th>🇫🇷 Risk</th>
+          <th onclick="sortBy('followup')">Follow-up <span class="sort-icon">↕</span></th>
+          <th>Ref contact</th>
+          <th>Notes</th>
+          <th class="th-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body">
+        <!-- rows injected by JavaScript -->
+      </tbody>
+    </table>
+    <div id="empty-state" class="empty-state" style="display:none">
+      <p>No roles match your filters.</p>
+      <button class="btn-ghost" onclick="clearFilters()">Clear filters</button>
+    </div>
+  </main>
+
+  <!-- ───────────────────────────────────────────
+       ADD / EDIT MODAL
+  ─────────────────────────────────────────── -->
+  <div class="modal-overlay" id="modal-overlay" onclick="handleOverlayClick(event)">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div class="modal-header">
+        <h2 id="modal-heading">Add Role</h2>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Row 1 -->
+        <div class="form-row full">
+          <label for="m-role">Role title *</label>
+          <input id="m-role" type="text" placeholder="e.g. Digital BA – Searchandising Feature Team" />
+        </div>
+
+        <!-- Row 2 -->
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="m-company">Company *</label>
+            <input id="m-company" type="text" placeholder="e.g. Hermès" />
+          </div>
+          <div class="form-row">
+            <label for="m-location">Location</label>
+            <input id="m-location" type="text" placeholder="e.g. Paris / Remote" />
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="m-fit">Fit score (0–10)</label>
+            <input id="m-fit" type="number" min="0" max="10" step="0.1" placeholder="e.g. 8.4" />
+          </div>
+          <div class="form-row">
+            <label for="m-status">Status</label>
+            <select id="m-status">
+              <option>Not applied</option>
+              <option>Shortlisted</option>
+              <option selected>Applied</option>
+              <option>Interview</option>
+              <option>Offer</option>
+              <option>Rejected</option>
+              <option>On hold</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 4 -->
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="m-cv">CV version used</label>
+            <select id="m-cv">
+              <option value="">Not selected</option>
+              <option>BA CV</option>
+              <option>PO CV</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="m-fr">French language risk</label>
+            <select id="m-fr">
+              <option value="na">N/A</option>
+              <option value="yes">Yes — risk</option>
+              <option value="no">No — English ok</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 5 -->
+        <div class="form-grid">
+          <div class="form-row">
+            <label for="m-followup">Follow-up date</label>
+            <input id="m-followup" type="date" />
+          </div>
+          <div class="form-row">
+            <label for="m-ref">LinkedIn / referral contact</label>
+            <input id="m-ref" type="text" placeholder="e.g. Romain Paumelle" />
+          </div>
+        </div>
+
+        <!-- Row 6 -->
+        <div class="form-row full">
+          <label for="m-url">Job posting URL</label>
+          <input id="m-url" type="url" placeholder="https://…" />
+        </div>
+
+        <!-- Row 7 -->
+        <div class="form-row full">
+          <label for="m-cv-link">CV file link (Google Drive URL)</label>
+          <input id="m-cv-link" type="url" placeholder="Paste your Google Drive CV link here" />
+          <span class="field-hint">Upload your CV to Google Drive → right-click → Copy link → paste here</span>
+        </div>
+
+        <!-- Row 8 -->
+        <div class="form-row full">
+          <label for="m-notes">Notes</label>
+          <textarea id="m-notes" placeholder="Key gaps, tailoring reminders, interview prep, salary info…"></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveRole()">Save role</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────────────────────
+       JAVASCRIPT
+  ─────────────────────────────────────────── -->
+  <script src="app.js"></script>
+
+</body>
+</html>
